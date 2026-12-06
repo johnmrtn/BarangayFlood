@@ -1,0 +1,1 @@
+(function(){const saved=localStorage.getItem('bf-theme');if(saved==='dark')document.documentElement.classList.add('dark');})();function toggleTheme(){const root=document.documentElement;root.classList.toggle('dark');localStorage.setItem('bf-theme',root.classList.contains('dark')?'dark':'light');}
