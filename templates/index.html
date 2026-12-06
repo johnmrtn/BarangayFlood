@@ -1,0 +1,17 @@
+
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BarangayFlood | Risk Assessment</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
+<header><div class="wrap nav"><div class="brand">Barangay<span>Flood</span></div><nav><a href="/">Assess Risk</a><a href="/about">About the Model</a></nav></div></header>
+<main class="wrap"><section class="hero"><p class="eyebrow">COMMUNITY FLOOD RISK SUPPORT</p><h1>Barangay Flood Risk Assessment</h1><p>Enter the environmental and community indicators to estimate the dataset's flood-risk category.</p></section>
+{% if error %}<div class="alert">{{ error }}</div>{% endif %}
+<div class="layout"><section class="panel"><h2>Barangay indicators</h2><p class="muted">All fields are required. Inputs are limited to the ranges/categories found in the supplied training dataset.</p>
+<form action="/predict" method="post">
+<h3>Environmental measurements</h3><div class="fields">
+{% for col in numeric %}<label>{{ col.replace('_',' ').title() }}<input type="number" name="{{ col }}" step="any" required min="{{ ranges[col][0] }}" max="{{ ranges[col][1] }}" value="{{ (submitted.get(col) if submitted else '') }}" placeholder="{{ ranges[col][0]|round(2) }} to {{ ranges[col][1]|round(2) }}"><small>Dataset range: {{ ranges[col][0]|round(2) }} – {{ ranges[col][1]|round(2) }}</small></label>{% endfor %}
+</div><h3>Site conditions</h3><div class="fields">
+{% for col in categorical %}<label>{{ col.replace('_',' ').title() }}<select name="{{ col }}" required><option value="">Select {{ col.replace('_',' ') }}</option>{% for opt in options[col] %}<option value="{{ opt }}" {% if submitted and submitted.get(col)==opt %}selected{% endif %}>{{ opt }}</option>{% endfor %}</select></label>{% endfor %}
+</div><button type="submit">Predict flood risk</button></form></section>
+<section class="side">
+{% if prediction %}<div class="result"><p class="eyebrow">MODEL ESTIMATE</p><h2>{{ prediction.label }} Risk</h2><div class="confidence">{{ "%.1f"|format(prediction.confidence) }}%</div><p>Model probability for the predicted class</p><hr><h3>Class probabilities</h3>{% for name,prob in prediction.probabilities %}<div class="probrow"><span>{{ name }}</span><b>{{ "%.1f"|format(prob) }}%</b></div><div class="bar"><span style="width:{{ prob }}%"></span></div>{% endfor %}</div>{% else %}<div class="panel empty"><div class="symbol">⌁</div><h2>Your prediction will appear here</h2><p>Complete the form and select Predict flood risk.</p></div>{% endif %}
+<div class="panel"><h3>What influences the model?</h3><p class="muted">Top global features from permutation importance on the held-out test set:</p><ol>{% for item in importance %}<li>{{ item.feature }}</li>{% endfor %}</ol><p class="muted">See About the Model for the complete feature ranking.</p><a href="/about">Model details →</a></div>
+</section></div>
+<div class="notice"><b>Educational-use notice:</b> This project uses a synthetic course dataset. Predictions are for educational purposes only and must not be used for real emergency, evacuation, land-use, or disaster-management decisions. Confirm actual conditions with qualified local authorities.</div></main><footer>BarangayFlood · Machine Learning Model Development and Deployment</footer></body></html>
