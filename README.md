@@ -54,3 +54,20 @@ The dataset is synthetic. The model output is a classroom demonstration, not a r
 - [ ] Test all form fields, invalid values, and app routes.
 - [ ] Deploy and test a public URL or package the source code as required by the instructor.
 - [ ] Prepare the AI-use statement required by the project instructions and disclose assistance accurately.
+
+## Bonus features included
+- **Prediction dashboard:** counts saved predictions by Low, Moderate, High, and Severe categories.
+- **Prediction history:** stores individual and batch predictions in a local SQLite database (`prediction_history.db`).
+- **Batch CSV prediction:** upload up to 1,000 rows (5 MB maximum); download the resulting CSV with predicted category and confidence. Use `/csv-template` to get a correctly structured sample file.
+- **Dark mode:** theme preference is saved in the visitor's browser.
+
+## Bonus feature routes
+- `/dashboard` — prediction analytics
+- `/history` — recent prediction history
+- `/batch` — batch CSV upload
+- `/csv-template` — download sample input CSV
+
+## Deployment notes and privacy
+This is a public educational demo with no user login. Anyone who can access the deployed site may view the shared prediction history and clear it. Do not enter personal or confidential information. SQLite history is stored on the host's filesystem; some free hosting plans use ephemeral storage, so history may disappear after a restart or redeployment. Persistent history requires a persistent disk or managed database. Set a strong `SECRET_KEY` environment variable in the hosting dashboard before deployment. The synthetic dataset and model are not suitable for real disaster decisions.
+
+The saved model was serialized with scikit-learn 1.8.0, so `requirements.txt` pins that version to reduce model-loading compatibility warnings.
